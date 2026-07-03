@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Exam Results History</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+
+        body {
+            background: #f5f7fb;
+        }
+
+        .card-hover {
+            transition: 0.2s;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+        }
+
+        .best {
+            border: 2px solid #28a745;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container py-4">
+
+    <h1 class="text-center mb-4">
+        Exam Results History
+    </h1>
+
+    <div class="text-center mb-4">
+
+        <a href="index.html" class="btn btn-primary">
+            Start New Exam
+        </a>
+
+        <button class="btn btn-outline-danger ms-2" id="clearHistoryBtn">
+            Clear History
+        </button>
+
+    </div>
+
+    <div id="stats" class="row mb-4 text-center">
+
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h5>Total Attempts</h5>
+                <h2 id="totalAttempts">0</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h5>Best Score</h5>
+                <h2 id="bestScore">0%</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h5>Average Score</h5>
+                <h2 id="avgScore">0%</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="historyList" class="row g-3">
+
+        <!-- dynamic -->
+
+    </div>
+
+    <div id="emptyState" class="text-center text-muted d-none">
+        <h4>No exam history yet</h4>
+        <p>Take your first test to see results here</p>
+    </div>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script>
+
+const STORAGE_KEY = "exam_history";
+
+function loadHistory() {
+
+    const data = localStorage.getItem(STORAGE_KEY);
+
+    return data ? JSON.parse(data) : [];
+
+}
+
+function renderStats(history) {
+
+    const total = history.length;
+
+    let best = 0;
+    let sum = 0;
+
+    history.forEach(h => {
+
+        const percent = h.percent || 0;
+
+        sum += percent;
+
+        if (percent > best) best = percent;
+
+    });
+
+    const avg = total ? (sum / total).toFixed(1) : 0;
+
+    $("#totalAttempts").text(total);
+    $("#bestScore").text(best + "%");
+    $("#avgScore").text(avg + "%");
+
+}
+
+function renderHistory(history) {
+
+    $("#historyList").empty();
+
+    if (history.length === 0) {
+        $("#emptyState").removeClass("d-none");
+        return;
+    }
+
+    $("#emptyState").addClass("d-none");
+
+    const best = Math.max(...history.map(h => h.percent || 0));
+
+    history
+        .slice()
+        .reverse()
+        .forEach(function (h, index) {
+
+            const isBest = (h.percent === best);
+
+            const card = $(`
+                <div class="col-md-6">
+
+                    <div class="card card-hover p-3 ${isBest ? 'best' : ''}">
+
+                        <h5>${h.date}</h5>
+
+                        <hr>
+
+                        <div>Score: <strong>${h.correct}/${h.total}</strong></div>
+                        <div>Percent: <strong>${h.percent}%</strong></div>
+
+                    </div>
+
+                </div>
+            `);
+
+            $("#historyList").append(card);
+
+        });
+
+}
+
+$("#clearHistoryBtn").on("click", function () {
+
+    if (!confirm("Clear all history?")) return;
+
+    localStorage.removeItem(STORAGE_KEY);
+
+    location.reload();
+
+});
+
+$(function () {
+
+    const history = loadHistory();
+
+    renderStats(history);
+
+    renderHistory(history);
+
+});
+
+</script>
+
+</body>
+</html>
