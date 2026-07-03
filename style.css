@@ -1,0 +1,38 @@
+body {
+    background: #f5f7fb;
+    font-family: sans-serif;
+}
+
+.answer {
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.answer:hover {
+    transform: translateY(-2px);
+}
+
+.sidebar-card {
+    position: sticky;
+    top: 20px;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.finish-btn {
+    white-space: nowrap;
+}
+
+
+.fw-bold {
+    font-weight: bold;
+}
+
+.card {
+    border-radius: 0px;
+}
